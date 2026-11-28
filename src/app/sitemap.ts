@@ -15,14 +15,12 @@ export const dynamic = 'force-static';
  * of the most common reasons a correctly-built page still fails to index.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  // A single build timestamp. Prefer real per-page modification dates if you
-  // later move content into a CMS — Google learns to ignore a lastmod that is
-  // identical across every URL and changes on every deploy.
-  const lastModified = new Date();
-
+  // Per-page dates set by hand in src/lib/routes.ts — not the build time.
+  // Google learns to ignore a lastmod that is identical across every URL and
+  // changes on every deploy.
   return allRoutes.map((r) => ({
     url: absoluteUrl(r.path),
-    lastModified,
+    lastModified: r.lastModified,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));

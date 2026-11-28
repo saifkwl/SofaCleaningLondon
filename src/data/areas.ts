@@ -1,4 +1,5 @@
 import type { FAQ } from './services';
+import { extraAreas } from './areasExtra';
 
 /**
  * Location pages.
@@ -39,6 +40,8 @@ export type Area = {
   /** Parking and Congestion Charge position, stated accurately. VARY */
   parking: string;
   congestionCharge: string;
+  /** Short form for the hub table. Defaults to "Outside the zone". */
+  congestionSummary?: string;
   /** Types of local business we are booked by here. VARY */
   commercial: { heading: string; body: string; examples: string[] };
   /** Locally-specific FAQs carrying this page's own postcodes and places. VARY */
@@ -47,7 +50,7 @@ export type Area = {
   popularServices: string[];
 };
 
-export const areas: Area[] = [
+const coreAreas: Area[] = [
   {
     slug: 'wandsworth',
     name: 'Wandsworth',
@@ -72,7 +75,7 @@ export const areas: Area[] = [
       'East Putney (District line)',
       'Earlsfield (South Western Railway)',
     ],
-    neighbours: ['putney', 'balham', 'clapham'],
+    neighbours: ['putney', 'battersea', 'tooting'],
     alsoNearby: ['Battersea', 'Earlsfield', 'Tooting', 'Southfields', 'Wimbledon Park'],
     intro: [
       "Wandsworth is one of the areas we work in most often, and the reason is visible from the street. The grid of Victorian terraces between East Hill and Wandsworth Common was built for families and is still occupied by them, which means large fabric sofas taking daily use from children and pets. A few hundred metres north, the Ram Quarter and Battersea Reach developments have produced a completely different housing type — compact riverside apartments where the sofa is the only significant piece of upholstery in the flat and has to last.",
@@ -157,7 +160,7 @@ export const areas: Area[] = [
       'Putney Bridge (District line)',
       'Imperial Wharf (Overground and Southern)',
     ],
-    neighbours: ['putney', 'chiswick', 'wandsworth'],
+    neighbours: ['putney', 'hammersmith', 'kensington-and-chelsea'],
     alsoNearby: ['Chelsea', 'Hammersmith', 'Earls Court', 'West Brompton', 'Barnes'],
     intro: [
       "Fulham is almost entirely SW6, and the housing is remarkably consistent: rows of two- and three-storey Victorian terraces laid out in the 1880s and 1890s, most now split into upper and lower maisonettes. The Peterborough Estate between New Kings Road and the river — the streets with the stone lions on the gateposts — is the best-known run, and those houses tend to have kept their full floorplan rather than being divided.",
@@ -242,7 +245,7 @@ export const areas: Area[] = [
       'Clapham South (Northern line)',
       'Clapham High Street (Overground)',
     ],
-    neighbours: ['balham', 'wandsworth', 'streatham'],
+    neighbours: ['battersea', 'balham', 'streatham'],
     alsoNearby: ['Battersea', 'Brixton', 'Stockwell', 'Vauxhall', 'Herne Hill'],
     intro: [
       "Clapham has an unusually high proportion of sharers, and that single fact changes the work more than anything else about the area. A sofa in a four-bedroom SW4 flatshare takes use from four adults and their visitors, gets cleaned rarely, and then needs to be dealt with urgently at the end of a tenancy when the deposit is on the line. A large share of our Clapham bookings are exactly that job, on a fixed date, with an inventory clerk due.",
@@ -327,7 +330,7 @@ export const areas: Area[] = [
       'Barnes (South Western Railway)',
       'Southfields (District line)',
     ],
-    neighbours: ['fulham', 'wandsworth', 'barnet'],
+    neighbours: ['fulham', 'wandsworth', 'wimbledon'],
     alsoNearby: ['Barnes', 'Roehampton', 'Southfields', 'Mortlake', 'Richmond'],
     intro: [
       "Putney has more purpose-built mansion flats than almost anywhere else in south-west London, particularly along the Lower Richmond Road and the roads running back from the Embankment. Those Edwardian and interwar blocks have generous reception rooms, and the sofas in them are usually large, often original to the family rather than recently bought, and frequently in wool blends or linen rather than modern polyester.",
@@ -412,7 +415,7 @@ export const areas: Area[] = [
       'Wandsworth Common (Southern)',
       'Clapham South (Northern line)',
     ],
-    neighbours: ['clapham', 'streatham', 'wandsworth'],
+    neighbours: ['clapham', 'tooting', 'streatham'],
     alsoNearby: ['Tooting', 'Battersea', 'Earlsfield', 'Brixton', 'Norbury'],
     intro: [
       "Balham has two distinct housing types sitting a few hundred metres apart, and they need opposite approaches. The Heaver Estate, the streets off Nightingale Lane and the Ritherdon Road area are solid late-Victorian family terraces — big through-lounges, big sofas, heavy daily use. Then there is Du Cane Court, the enormous 1930s art deco block on the High Road, which alone accounts for several hundred flats and a steady flow of bookings of its own.",
@@ -497,7 +500,7 @@ export const areas: Area[] = [
       'Streatham Common (Southern)',
       'Tulse Hill (Southern and Thameslink)',
     ],
-    neighbours: ['balham', 'clapham', 'wandsworth'],
+    neighbours: ['balham', 'tooting', 'clapham'],
     alsoNearby: ['Tooting', 'Norbury', 'Tulse Hill', 'Brixton', 'Mitcham'],
     intro: [
       "Streatham has no Underground station anywhere in SW16 — it is served entirely by National Rail from Streatham, Streatham Hill and Streatham Common. That sounds like a transport footnote and it genuinely shapes the housing: Streatham offers noticeably more space per pound than Balham or Clapham a short distance north, and the result is larger family houses, bigger rooms and bigger sofas than we see further in.",
@@ -582,7 +585,7 @@ export const areas: Area[] = [
       'Farringdon (Elizabeth line, Circle, Metropolitan, Thameslink)',
       'Caledonian Road (Piccadilly line)',
     ],
-    neighbours: ['hackney', 'barnet', 'chiswick'],
+    neighbours: ['hackney', 'camden', 'barnet'],
     alsoNearby: ['Shoreditch', 'Camden', 'Kings Cross', 'Stoke Newington', 'Finsbury Park'],
     intro: [
       "Islington is the one area we cover where the Congestion Charge genuinely matters, and it matters only for part of the borough. The zone's northern boundary runs along Pentonville Road and City Road, which means addresses in Clerkenwell and Finsbury — the EC1 end — sit inside it, while Angel, Canonbury, Barnsbury, Highbury and everything north are outside. We check your postcode against the boundary at the booking stage and tell you the position before you commit, rather than adding a line to the invoice you were not expecting.",
@@ -603,6 +606,7 @@ export const areas: Area[] = [
       "Islington controlled parking covers effectively the whole borough with some of the most active enforcement in London, and residents' bays dominate the Georgian streets. A visitor permit from you is worth arranging — it is straightforward through the council and removes any parking line from your invoice. Where one is not available, pay-and-display is added at cost and itemised.",
     congestionCharge:
       "This one varies by postcode. Clerkenwell and Finsbury, broadly the EC1 part of the borough south of Pentonville Road and City Road, fall inside the Congestion Charge zone, and the daily charge is added to the invoice at cost. Angel, Canonbury, Barnsbury, Highbury, Holloway and Archway are outside it and carry no charge. Our van is ULEZ compliant, so no emissions surcharge applies anywhere. Give us the full postcode when you book and we will confirm which side of the line you are on.",
+    congestionSummary: 'EC1 only — rest outside',
     commercial: {
       heading: 'Commercial work in Islington',
       body:
@@ -667,7 +671,7 @@ export const areas: Area[] = [
       'Dalston Junction and Dalston Kingsland (Overground)',
       'Hackney Wick (Overground)',
     ],
-    neighbours: ['islington', 'barnet', 'clapham'],
+    neighbours: ['islington', 'camden', 'barnet'],
     alsoNearby: ['Shoreditch', 'Bethnal Green', 'Stamford Hill', 'Leyton', 'Bow'],
     intro: [
       "Hackney is served almost entirely by the Overground rather than the Underground, which is more relevant to this job than it sounds: the borough is genuinely well connected east-to-west and awkward north-to-south by road, and the Kingsland Road and Mare Street corridors carry the traffic for all of it. We build travel time into Hackney bookings accordingly and would rather give you a realistic arrival window than an optimistic one.",
@@ -688,6 +692,7 @@ export const areas: Area[] = [
       "Hackney controlled parking covers most of the borough, and the estates around Hackney Central and Homerton have their own permit systems that visitors cannot use. A visitor permit from you is the reliable answer everywhere in the borough. Without one, pay-and-display is itemised at cost.",
     congestionCharge:
       "Almost all of Hackney is outside the Congestion Charge zone. The exception is a narrow strip at the southern tip around Shoreditch, south of Old Street, which falls inside it — if your address is there, the daily charge is added at cost and we tell you before you book. Everywhere else in E5, E8, E9 and N16 carries no charge. Our van is ULEZ compliant, so there is no emissions surcharge anywhere.",
+    congestionSummary: 'Shoreditch tip only',
     commercial: {
       heading: 'Commercial work in Hackney',
       body:
@@ -752,7 +757,7 @@ export const areas: Area[] = [
       'Stamford Brook (District line)',
       'Chiswick and Kew Bridge (South Western Railway)',
     ],
-    neighbours: ['fulham', 'putney', 'islington'],
+    neighbours: ['hammersmith', 'ealing', 'richmond'],
     alsoNearby: ['Acton', 'Hammersmith', 'Brentford', 'Kew', 'Barnes'],
     intro: [
       "Bedford Park is the reason Chiswick jobs are different. Built from 1875 as the first garden suburb, it is now a conservation area with a large number of listed Arts and Crafts houses, and the interiors match — original features, period-appropriate furniture, and a meaningful proportion of genuinely old upholstery. Working in these houses means testing properly and being willing to recommend the conservative method even where it produces a less dramatic result.",
@@ -837,7 +842,7 @@ export const areas: Area[] = [
       'Hendon Central and Golders Green (Northern line)',
       'New Barnet and Oakleigh Park (Great Northern)',
     ],
-    neighbours: ['islington', 'hackney', 'chiswick'],
+    neighbours: ['camden', 'islington', 'hackney'],
     alsoNearby: ['Muswell Hill', 'Southgate', 'Borehamwood', 'Potters Bar', 'Hampstead'],
     intro: [
       "Barnet is the largest London borough by population and by some distance the most suburban area we cover, and both facts change the job. The housing is overwhelmingly interwar — street after street of 1930s semis through Finchley, Hendon, Whetstone and Mill Hill — with larger detached houses in Totteridge, Arkley and Mill Hill Village, and the Hampstead Garden Suburb conservation area at the southern end.",
@@ -899,6 +904,15 @@ export const areas: Area[] = [
     popularServices: ['steam-sofa-cleaning-london', 'leather-sofa-cleaning-london', 'carpet-and-sofa-cleaning-london'],
   },
 ];
+
+export const areas: Area[] = [...coreAreas, ...extraAreas];
+
+// Every neighbour must exist, or the lateral link block silently drops it.
+for (const a of areas) {
+  for (const n of a.neighbours) {
+    if (!areas.some((x) => x.slug === n)) throw new Error(`${a.slug}: unknown neighbour ${n}`);
+  }
+}
 
 export const areaSlugs = areas.map((a) => a.slug);
 

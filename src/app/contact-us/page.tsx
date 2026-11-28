@@ -52,7 +52,11 @@ export default function ContactPage() {
                 Contact Sofa Cleaning London
               </h1>
               <p className="mt-5 max-w-xl text-[1.075rem] leading-[1.7] text-ink-soft">
-                Call, WhatsApp or send the form. Quotes are free and carry no obligation — if we
+                Call, WhatsApp or send the form to book{' '}
+                <Link href="/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  sofa cleaning in London
+                </Link>
+                . Quotes are free and carry no obligation — if we
                 think a piece is not worth cleaning, we will tell you that instead of booking it in.
               </p>
 

@@ -15,9 +15,11 @@ import type { Crumb } from './Breadcrumbs';
 export function PageSchema({
   crumbs,
   nodes,
+  withCatalog,
 }: {
   crumbs?: Crumb[];
   nodes?: Record<string, unknown>[];
+  withCatalog?: boolean;
 }) {
-  return <JsonLd data={pageGraph({ crumbs, nodes })} />;
+  return <JsonLd data={pageGraph({ crumbs, nodes, withCatalog })} />;
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { areaRoutes, companyRoutes, legalRoutes, serviceRoutes } from '@/lib/routes';
+import { areaRoutes, companyRoutes, guideRoutes, legalRoutes, serviceRoutes } from '@/lib/routes';
 import { PHONE_DISPLAY, site, telHref, whatsappHref } from '@/lib/site';
 import { ClockIcon, PhoneIcon, PinIcon, SofaIcon, WhatsAppIcon } from './Icons';
 
@@ -87,6 +87,22 @@ export function Footer() {
                   Get a quote
                 </Link>
               </li>
+            </ul>
+
+            <h2 className="mt-8 text-sm font-bold uppercase tracking-[0.14em] text-brand-300">Guides</h2>
+            <ul className="mt-4 space-y-2.5 text-[0.95rem]">
+              <li>
+                <Link href="/guides/" className="text-brand-200 transition-colors hover:text-white">
+                  All sofa care guides
+                </Link>
+              </li>
+              {guideRoutes.map((r) => (
+                <li key={r.path}>
+                  <Link href={r.path} className="text-brand-200 transition-colors hover:text-white">
+                    {r.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

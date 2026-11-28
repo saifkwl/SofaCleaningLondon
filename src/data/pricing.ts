@@ -46,6 +46,30 @@ export const priceGroups: PriceGroup[] = [
     ],
   },
   {
+    id: 'leather',
+    title: 'Leather sofas and chairs',
+    intro:
+      'Leather is cleaned with pH-balanced products matched to the hide type, then conditioned — two stages on every piece, which is why it is priced a little above fabric. Aniline and nubuck take longer and sit at the top of each range.',
+    items: [
+      { id: 'leather-armchair', item: 'Leather armchair', from: 35, to: 50, note: 'Clean and condition', minutes: '30–40 min' },
+      { id: 'leather-2-seater', item: 'Leather 2-seater', from: 65, to: 85, note: 'Clean and condition', minutes: '45–60 min' },
+      { id: 'leather-3-seater', item: 'Leather 3-seater', from: 85, to: 110, note: 'Clean and condition', minutes: '60–80 min' },
+      { id: 'leather-corner', item: 'Leather corner sofa', from: 130, to: 180, note: 'By seat count; recliners take longer', minutes: '90–130 min' },
+    ],
+  },
+  {
+    id: 'mattresses',
+    title: 'Mattresses',
+    intro:
+      'Low-moisture extraction with stain and odour treatment, dry in four to six hours. Both faces are cleaned on flippable mattresses at no extra charge.',
+    items: [
+      { id: 'mattress-single', item: 'Single mattress', from: 35, to: 50, note: 'Including stain spotting', minutes: '25–35 min' },
+      { id: 'mattress', item: 'Double mattress', from: 45, to: 65, note: 'Including stain spotting', minutes: '35–50 min' },
+      { id: 'mattress-king', item: 'King mattress', from: 55, to: 75, note: 'Including stain spotting', minutes: '40–55 min' },
+      { id: 'mattress-superking', item: 'Super king mattress', from: 65, to: 85, note: 'Including stain spotting', minutes: '45–60 min' },
+    ],
+  },
+  {
     id: 'combined',
     title: 'Carpet and sofa together',
     intro:
@@ -67,7 +91,6 @@ export const priceGroups: PriceGroup[] = [
       { id: 'protector', item: 'Fabric protector (per seat)', from: 12, to: 18, note: 'Applied after cleaning, while the fabric is still open', minutes: '5 min per seat' },
       { id: 'pet-hair', item: 'Heavy pet-hair removal', from: 15, to: 30, note: 'Charged when hair is woven into the weave and needs a separate pass', minutes: '15–30 min' },
       { id: 'deodorise', item: 'Enzyme odour treatment', from: 20, to: 45, note: 'For urine, vomit or milk that has reached the foam', minutes: '20–40 min' },
-      { id: 'mattress', item: 'Mattress clean (double)', from: 45, to: 65, note: 'Single from £35, king from £55', minutes: '35–50 min' },
     ],
   },
 ];

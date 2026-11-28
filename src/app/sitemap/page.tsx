@@ -6,6 +6,7 @@ import {
   companyRoutes,
   coreRoutes,
   hubRoutes,
+  guideRoutes,
   legalRoutes,
   serviceRoutes,
   allRoutes,
@@ -59,7 +60,10 @@ export default function SitemapPage() {
       <section>
         <div className="container-content py-12 sm:py-14">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-            <Group title="Main pages" links={[...coreRoutes, ...hubRoutes]} />
+            <div className="space-y-10">
+              <Group title="Main pages" links={[...coreRoutes, ...hubRoutes]} />
+              <Group title="Sofa care guides" links={guideRoutes} />
+            </div>
 
             <div>
               <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-brand-600">Services</h2>

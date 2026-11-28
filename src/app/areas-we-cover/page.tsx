@@ -20,11 +20,11 @@ export const metadata: Metadata = buildMetadata({
 const hubFaqs = [
   {
     q: 'Do you cover areas that are not listed?',
-    a: 'Usually, yes. The ten areas with their own pages are where we work most often, but we cover Greater London generally. Call with your postcode and we will tell you straight away whether we can reach you, rather than taking the booking and hoping.',
+    a: `Usually, yes. The ${areas.length} areas with their own pages are where we work most often, but we cover Greater London generally. Call with your postcode and we will tell you straight away whether we can reach you, rather than taking the booking and hoping.`,
   },
   {
     q: 'Will I be charged the Congestion Charge?',
-    a: 'Only if your address is inside the zone, which applies to almost none of our coverage. The one area where it genuinely matters is Islington, where Clerkenwell and Finsbury in EC1 fall inside the boundary while the rest of the borough does not. A narrow strip at the southern tip of Hackney around Shoreditch is also inside. Everywhere else we work is outside it. Where the charge does apply, it is added at cost as a separate line and you are told before you book.',
+    a: 'Only if your address is inside the zone, which applies to almost none of our coverage. The main area where it matters is Islington, where Clerkenwell and Finsbury in EC1 fall inside the boundary while the rest of the borough does not. A narrow strip at the southern tip of Hackney around Shoreditch is also inside, as is the part of Camden south of Euston Road (Bloomsbury and Holborn). Everywhere else we work is outside it. Where the charge does apply, it is added at cost as a separate line and you are told before you book.',
   },
   {
     q: 'Do you charge for parking?',
@@ -50,7 +50,7 @@ export default function AreasHubPage() {
               Sofa cleaning across Greater London
             </h1>
             <p className="mt-5 text-[1.075rem] leading-[1.7] text-ink-soft">
-              Ten areas with pages of their own, covering the postcodes we work in, the parking and Congestion Charge position, and what we typically find in the local housing stock. We cover a good deal more than this — if your area is not listed, call and ask.
+              {areas.length} areas with pages of their own, covering the postcodes we work in, the parking and Congestion Charge position, and what we typically find in the local housing stock. We cover a good deal more than this — if your area is not listed, call and ask.
             </p>
           </div>
         </div>
@@ -87,11 +87,7 @@ export default function AreasHubPage() {
                 a.name,
                 a.postcodes.join(', '),
                 a.localAuthority.replace('London Borough of ', ''),
-                a.slug === 'islington'
-                  ? 'EC1 only — rest outside'
-                  : a.slug === 'hackney'
-                    ? 'Shoreditch tip only'
-                    : 'Outside the zone',
+                a.congestionSummary ?? 'Outside the zone',
               ])}
             />
           </div>
@@ -103,7 +99,7 @@ export default function AreasHubPage() {
           <SectionHeading
             eyebrow="Services"
             title="Every service, in every area"
-            intro="All six services are available across the full coverage area. The method is chosen by your fabric, not by where you live."
+            intro={`All ${services.length} services are available across the full coverage area. The method is chosen by your fabric, not by where you live.`}
           />
           <div className="mx-auto mt-8 max-w-4xl">
             <LinkPills
@@ -112,7 +108,7 @@ export default function AreasHubPage() {
             <p className="mt-6 text-[0.95rem] text-ink-soft">
               Not sure which you need?{' '}
               <Link href="/services/" className="font-semibold text-brand-700 underline underline-offset-4">
-                Compare all six services
+                Compare all {services.length} services
               </Link>{' '}
               or call {PHONE_DISPLAY}.
             </p>

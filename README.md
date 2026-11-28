@@ -1,8 +1,8 @@
 # Sofa Cleaning London
 
 A static, pre-rendered Next.js site for a London sofa and upholstery cleaning
-business. 32 pages: 6 services, 10 areas, prices, a quote estimator, and the
-usual company and legal pages.
+business. 43 indexable pages: 9 services, 18 areas, 4 guides, prices, a quote
+estimator, and the usual company and legal pages.
 
 Lead capture hands off to WhatsApp — there is no backend, no database and no
 form endpoint.
@@ -207,8 +207,9 @@ sitemap, missing or multiple `<h1>`, invalid JSON-LD, thin content (800+ words
 for service pages, 650+ for area pages) and any page with fewer than three
 internal inbound links.
 
-Current state: **0 failures, 0 warnings.** Service pages run 2,200–2,500 words,
-area pages 1,800–1,900, and every page has 26+ inbound internal links.
+Current state: **0 failures, 0 warnings** across 43 URLs. Service pages run
+2,200–2,600 words, area pages 1,550–2,050, guides 1,300–1,500, and every page has
+40+ inbound internal links.
 
 ---
 
@@ -293,3 +294,49 @@ the served HTML and readable without JavaScript.
 
 After every deploy that adds or changes pages, run `npm run indexnow` (whole sitemap) or `npm run indexnow -- /changed-page/` (only those pages) from the repo root.
 The key file `/51e7f53d0adf6534f326d4343c9fd54a.txt` must stay live; 200 or 202 means the URLs were accepted.
+
+## November 2026 SEO update
+
+Driven by the Search Console exports (Sep–Nov 2026):
+
+- **One canonical host.** `functions/_middleware.js` 301-redirects
+  `www.sofacleaninglondon.com` and `sofacleaninglondon.pages.dev` to the bare
+  domain, and sends `X-Robots-Tag: noindex` on preview deploys. Google had
+  indexed `www.` URLs, and the pages.dev copy was serving a full duplicate.
+  `public/_routes.json` keeps the function off static assets.
+- **Cannibalisation fixed.** "sofa cleaning london" was split across the home,
+  `/services/`, `/about-us/` and `/contact-us/`. The homepage now owns it;
+  `/services/` targets "upholstery cleaning london"; the prices page targets
+  cost/price-list queries; about and contact link to the homepage with that
+  anchor instead of competing for it.
+- **New service pages:** fabric sofa cleaning, stain & pet odour removal,
+  mattress cleaning. Order is set by `ORDER` in `src/data/services.ts`.
+- **New area pages:** Battersea, Kensington & Chelsea, Wimbledon, Hammersmith,
+  Camden, Richmond, Tooting, Ealing (`src/data/areasExtra.ts`). Neighbour links
+  updated both ways and validated at build time.
+- **Guides** (`src/data/guides.ts`, `/guides/`): cleaning codes, drying time,
+  end-of-tenancy, cleaning a fabric sofa at home. Article + FAQ schema, an
+  answer-first box, and links to the matching service pages.
+- **Structured data:** WebPage nodes with `dateModified`, `Offer` prices on
+  Service nodes, a full `OfferCatalog` on the home and prices pages, `logo`,
+  `knowsAbout` and every area in `areaServed`.
+- **`/llms.txt`** generated from the site data for AI assistants.
+- **sitemap.xml `<lastmod>`** is now a hand-set date per route
+  (`CONTENT_UPDATED` in `src/lib/routes.ts`) instead of the build time. Bump it
+  when page copy changes.
+
+### Confirm these new figures
+
+`src/data/pricing.ts` gained two price groups. They are consistent with the
+"from" prices already on the site, but they are not your confirmed rates:
+
+- **Leather:** armchair £35–£50, 2-seater £65–£85, 3-seater £85–£110, corner £130–£180.
+- **Mattresses:** single £35–£50, double £45–£65, king £55–£75, super king £65–£85.
+
+### After deploying this update
+
+1. Search Console → Sitemaps → resubmit `https://sofacleaninglondon.com/sitemap.xml`.
+2. URL Inspection → request indexing for the homepage, `/services/`, the
+   prices page and the three new service pages.
+3. `npm run indexnow` to notify Bing and Yandex.
+4. Check `https://www.sofacleaninglondon.com/` now returns a 301.

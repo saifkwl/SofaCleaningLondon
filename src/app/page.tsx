@@ -4,7 +4,8 @@ import { services } from '@/data/services';
 import { areas } from '@/data/areas';
 import { priceGroups, MINIMUM_CHARGE } from '@/data/pricing';
 import { Photo } from '@/components/Photo';
-import { buildMetadata, faqSchema, serviceSchema } from '@/lib/seo';
+import { buildMetadata, faqSchema, serviceSchema, webPageSchema } from '@/lib/seo';
+import { CONTENT_UPDATED } from '@/lib/routes';
 import { site, telHref, PHONE_DISPLAY } from '@/lib/site';
 import { PageSchema } from '@/components/PageSchema';
 import { LeadForm } from '@/components/LeadForm';
@@ -17,19 +18,38 @@ import {
   CtaBand,
   DataTable,
   LinkCard,
-  LinkPills,
   ProcessSteps,
   SectionHeading,
 } from '@/components/Ui';
 import { ArrowIcon, PhoneIcon } from '@/components/Icons';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Sofa Cleaning London | Upholstery Cleaners Across Greater London',
+  title: 'Sofa Cleaning London | Professional Sofa & Couch Cleaners',
   description:
-    'Sofa and upholstery cleaning across Greater London. Fabric tested before any product is used and the price fixed before we start. 3-seater from £75.',
+    'Professional sofa and couch cleaning across London. Fabric tested first, fixed price before we start, dry in 1–6 hours. 3-seater from £75. Free quotes.',
   path: '/',
   image: '/images/og/hero.jpg',
 });
+
+/** Area pages grouped the way Londoners think about the city. */
+const REGIONS = [
+  {
+    name: 'South West London',
+    slugs: ['wandsworth', 'battersea', 'clapham', 'balham', 'tooting', 'streatham', 'putney', 'wimbledon'],
+  },
+  {
+    name: 'West London',
+    slugs: ['fulham', 'kensington-and-chelsea', 'hammersmith', 'chiswick', 'ealing', 'richmond'],
+  },
+  {
+    name: 'North & East London',
+    slugs: ['islington', 'camden', 'hackney', 'barnet'],
+  },
+];
+
+if (areas.some((a) => !REGIONS.some((r) => r.slugs.includes(a.slug)))) {
+  throw new Error('Every area must be assigned to a region on the homepage');
+}
 
 /** The six-stage method, shared across the homepage and the about page. */
 const method = [
@@ -81,6 +101,14 @@ const homeFaqs = [
     a: 'Someone needs to let us in, approve the price at the walk-through and sign off at the end. Beyond that you can get on with your day. For a typical 3-seater plus an armchair we are on site around 90 minutes to two hours.',
   },
   {
+    q: 'How often should a sofa be professionally cleaned?',
+    a: 'Every 12 to 18 months for an average household, and every 6 to 12 months with pets, young children or a smoker at home. Leaving it much longer lets grit and body oil abrade the fibre from underneath, which is what makes seat fronts and arms go shiny and flat — and that wear is permanent.',
+  },
+  {
+    q: 'Do you clean couches, settees, armchairs and mattresses too?',
+    a: 'Yes. Couch, settee and sofa are the same thing to us, and we also clean armchairs, footstools, upholstered dining chairs, headboards, sofa beds, mattresses, carpets and rugs. Everything is priced per item, so a mixed booking is quoted line by line.',
+  },
+  {
     q: 'Is it safe around children and pets?',
     a: 'The solutions are chosen to leave no harmful residue, and the neutralising rinse removes what would otherwise stay in the fabric. Keep children and pets off the sofa until it is dry to the touch — mainly so the damp pile is not flattened while it dries, which is standard practice after any wet-cleaning method.',
   },
@@ -93,8 +121,15 @@ export default function HomePage() {
   return (
     <>
       <PageSchema
+        withCatalog
         nodes={[
+          webPageSchema({
+            path: '/',
+            name: 'Sofa Cleaning London | Professional Sofa & Couch Cleaners',
+            dateModified: CONTENT_UPDATED,
+          }),
           serviceSchema({
+            priceFrom: priceGroups[0].items.find((p) => p.id === '3-seater')?.from,
             name: 'Sofa and Upholstery Cleaning',
             description:
               'Professional sofa, upholstery and carpet cleaning across Greater London, using hot water extraction or low-moisture methods chosen by fabric type.',
@@ -117,12 +152,13 @@ export default function HomePage() {
               </p>
 
               <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-[3.4rem]">
-                Professional sofa &amp; upholstery cleaning in London
+                Professional sofa cleaning in London
               </h1>
 
               <p className="mt-5 max-w-xl text-[1.075rem] leading-[1.7] text-ink-soft sm:text-[1.15rem]">
-                We identify your fabric and test it before any product goes on, clean by the method
-                that fabric actually needs, and fix the price before we start. A 3-seater from{' '}
+                Sofa, couch and upholstery cleaning in your home, anywhere in Greater London. We
+                identify your fabric and test it before any product goes on, clean by the method that
+                fabric actually needs, and fix the price before we start. A 3-seater from{' '}
                 <strong className="font-bold text-ink">
                   {site.currencySymbol}75
                 </strong>
@@ -173,6 +209,81 @@ export default function HomePage() {
       <TrustSignals />
 
       {/* ---------------------------------------------------------------- */}
+      {/* At a glance — short, quotable answers for searchers and AI tools */}
+      {/* ---------------------------------------------------------------- */}
+      <section className="defer-paint">
+        <div className="container-content py-14 sm:py-18">
+          <div className="grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+            <div className="prose-body max-w-prose">
+              <p className="eyebrow">Sofa cleaning in London</p>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                What a professional sofa clean with us involves
+              </h2>
+              <p>
+                Sofa Cleaning London is a mobile sofa and upholstery cleaning service covering
+                Greater London seven days a week. We come to your home or business, identify the
+                fabric, test it on a hidden panel and then clean by the method that fabric can take — hot water extraction for most
+                polyester, cotton and microfibre sofas, and low-moisture cleaning for velvet, linen,
+                viscose, bouclé and anything coded S on the care label.
+              </p>
+              <p>
+                Most people book us for a{' '}
+                <Link href="/services/fabric-sofa-cleaning-london/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  fabric sofa or couch clean
+                </Link>
+                , often with{' '}
+                <Link href="/services/sofa-stain-removal-london/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  stain and pet odour removal
+                </Link>{' '}
+                added. We also clean and condition{' '}
+                <Link href="/services/leather-sofa-cleaning-london/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  leather sofas
+                </Link>
+                , deep clean{' '}
+                <Link href="/services/mattress-cleaning-london/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  mattresses
+                </Link>{' '}
+                and sofa beds, and do{' '}
+                <Link href="/services/carpet-and-sofa-cleaning-london/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  carpets and sofas together
+                </Link>{' '}
+                in one visit, which is where the biggest saving is.
+              </p>
+              <p>
+                Prices are published per seat and are the same everywhere we work — see the{' '}
+                <Link href="/sofa-cleaning-prices-london/" className="font-semibold text-brand-700 underline underline-offset-4">
+                  sofa cleaning price list
+                </Link>
+                . The figure is fixed at the walk-through before any work starts, and if a mark is
+                unlikely to come out we tell you then rather than after.
+              </p>
+            </div>
+
+            <div className="card p-6 sm:p-7">
+              <h2 className="text-lg font-extrabold">At a glance</h2>
+              <dl className="mt-3 divide-y divide-brand-100">
+                {[
+                  ['3-seater sofa', `${site.currencySymbol}75–${site.currencySymbol}100`],
+                  ['Corner sofa', `${site.currencySymbol}115–${site.currencySymbol}165`],
+                  ['Armchair', `${site.currencySymbol}30–${site.currencySymbol}40`],
+                  ['Minimum call-out', `${site.currencySymbol}${MINIMUM_CHARGE}`],
+                  ['Drying time', '1–2 hrs low-moisture, 3–6 hrs steam'],
+                  ['Time on site', 'About 1 hour for a 3-seater'],
+                  ['Hours', `${site.openingHours.opens}–${site.openingHours.closes}, 7 days`],
+                  ['Coverage', `Greater London — ${areas.length} area pages`],
+                ].map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-sm font-semibold text-ink-muted">{label}</dt>
+                    <dd className="text-right text-sm font-bold text-ink">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------------------------------------------------------- */}
       {/* Before / after                                                    */}
       {/* ---------------------------------------------------------------- */}
       <section className="defer-paint">
@@ -195,7 +306,7 @@ export default function HomePage() {
         <div className="container-content py-14 sm:py-18">
           <SectionHeading
             eyebrow="What we clean"
-            title="Six services, chosen by what your fabric needs"
+            title={`${services.length} services, chosen by what your fabric needs`}
             intro="The method is decided by the fabric, not by preference. If you are not sure which of these applies to your sofa, send us a photo and we will tell you."
           />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -312,26 +423,30 @@ export default function HomePage() {
             title="Sofa cleaning across Greater London"
             intro="Each area page covers the postcodes we work in, the parking and Congestion Charge position, and what we typically find in the local housing stock."
           />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {areas.slice(0, 6).map((a) => (
-              <LinkCard
-                key={a.slug}
-                href={`/areas-we-cover/${a.slug}/`}
-                title={`Sofa cleaning in ${a.name}`}
-                body={`${a.postcodes.slice(0, 4).join(', ')} and the surrounding streets — ${a.coverage[0].toLowerCase()} through to ${a.coverage[a.coverage.length - 1].toLowerCase()}.`}
-                footnote={`${a.postcodes.length} postcode districts`}
-              />
-            ))}
-          </div>
-
-          <div className="mt-8">
-            <p className="mb-3 text-sm font-bold text-ink-muted">Also covering</p>
-            <LinkPills
-              links={areas.slice(6).map((a) => ({
-                path: `/areas-we-cover/${a.slug}/`,
-                label: a.name,
-              }))}
-            />
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {REGIONS.map((region) => {
+              const list = areas.filter((a) => region.slugs.includes(a.slug));
+              return (
+                <div key={region.name} className="card p-6">
+                  <h3 className="text-[1.05rem] font-extrabold">{region.name}</h3>
+                  <p className="mt-1.5 text-sm text-ink-muted">
+                    {list.flatMap((a) => a.postcodes.slice(0, 2)).slice(0, 8).join(', ')}
+                  </p>
+                  <ul className="mt-4 space-y-2">
+                    {list.map((a) => (
+                      <li key={a.slug}>
+                        <Link
+                          href={`/areas-we-cover/${a.slug}/`}
+                          className="font-semibold text-brand-700 underline-offset-4 hover:underline"
+                        >
+                          Sofa cleaning in {a.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
 
           <p className="mt-6 text-[0.95rem] text-ink-soft">

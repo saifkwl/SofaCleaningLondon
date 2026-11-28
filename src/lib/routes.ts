@@ -1,5 +1,6 @@
 import { services } from '@/data/services';
 import { areas } from '@/data/areas';
+import { guides } from '@/data/guides';
 
 /**
  * The complete URL inventory for the site.
@@ -12,7 +13,7 @@ import { areas } from '@/data/areas';
  *
  * Adding a page means adding it here. Nothing else needs changing.
  */
-export type RouteTier = 'home' | 'money' | 'hub' | 'area' | 'company' | 'legal';
+export type RouteTier = 'home' | 'money' | 'hub' | 'area' | 'guide' | 'company' | 'legal';
 
 export type Route = {
   /** Path with a leading and trailing slash, e.g. "/services/x/". */
@@ -25,13 +26,23 @@ export type Route = {
   changeFrequency: 'weekly' | 'monthly' | 'yearly';
   /** True for the handful of pages that belong in the primary header nav. */
   inPrimaryNav?: boolean;
+  /** ISO date the page content last changed. Drives sitemap.xml <lastmod>. */
+  lastModified: string;
 };
+
+/**
+ * Date of the last real content change across the site. Update it when page
+ * copy changes — not on every deploy. Google learns to ignore a lastmod that
+ * moves on every build, so this is a hand-set date, not new Date().
+ */
+export const CONTENT_UPDATED = '2026-11-28';
 
 const PRIORITY: Record<RouteTier, number> = {
   home: 1.0,
   money: 0.9,
   hub: 0.8,
   area: 0.7,
+  guide: 0.6,
   company: 0.6,
   legal: 0.3,
 };
@@ -42,8 +53,9 @@ function route(
   tier: RouteTier,
   changeFrequency: Route['changeFrequency'] = 'monthly',
   inPrimaryNav = false,
+  lastModified = CONTENT_UPDATED,
 ): Route {
-  return { path, label, tier, priority: PRIORITY[tier], changeFrequency, inPrimaryNav };
+  return { path, label, tier, priority: PRIORITY[tier], changeFrequency, inPrimaryNav, lastModified };
 }
 
 export const coreRoutes: Route[] = [
@@ -55,6 +67,7 @@ export const coreRoutes: Route[] = [
 export const hubRoutes: Route[] = [
   route('/services/', 'Services', 'hub', 'monthly', true),
   route('/areas-we-cover/', 'Areas we cover', 'hub', 'monthly', true),
+  route('/guides/', 'Sofa care guides', 'hub', 'monthly'),
 ];
 
 export const serviceRoutes: Route[] = services.map((s) =>
@@ -63,6 +76,10 @@ export const serviceRoutes: Route[] = services.map((s) =>
 
 export const areaRoutes: Route[] = areas.map((a) =>
   route(`/areas-we-cover/${a.slug}/`, a.name, 'area'),
+);
+
+export const guideRoutes: Route[] = guides.map((g) =>
+  route(`/guides/${g.slug}/`, g.navLabel, 'guide', 'monthly', false, g.dateModified),
 );
 
 export const companyRoutes: Route[] = [
@@ -83,6 +100,7 @@ export const allRoutes: Route[] = [
   ...hubRoutes,
   ...serviceRoutes,
   ...areaRoutes,
+  ...guideRoutes,
   ...companyRoutes,
   ...legalRoutes,
 ];

@@ -4,7 +4,8 @@ import type { Metadata } from 'next';
 import { areas, getArea } from '@/data/areas';
 import { getService, services } from '@/data/services';
 import { priceGroups, MINIMUM_CHARGE } from '@/data/pricing';
-import { buildMetadata, faqSchema, serviceSchema } from '@/lib/seo';
+import { buildMetadata, faqSchema, serviceSchema, webPageSchema } from '@/lib/seo';
+import { CONTENT_UPDATED } from '@/lib/routes';
 import { PHONE_DISPLAY, site, telHref } from '@/lib/site';
 import { PageSchema } from '@/components/PageSchema';
 import { Photo, photoUrl } from '@/components/Photo';
@@ -57,7 +58,14 @@ export default async function AreaPage({ params }: { params: Promise<Params> }) 
       <PageSchema
         crumbs={crumbs}
         nodes={[
+          webPageSchema({
+            path: `/areas-we-cover/${area.slug}/`,
+            name: area.title,
+            description: area.metaDescription,
+            dateModified: CONTENT_UPDATED,
+          }),
           serviceSchema({
+            priceFrom: priceGroups[0].items.find((p) => p.id === '3-seater')?.from,
             name: `Sofa and Upholstery Cleaning in ${area.name}`,
             description: area.metaDescription,
             path: `/areas-we-cover/${area.slug}/`,

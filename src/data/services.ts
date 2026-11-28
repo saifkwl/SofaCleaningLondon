@@ -1,3 +1,5 @@
+import { extraServices } from './servicesExtra';
+
 export type FAQ = { q: string; a: string };
 
 export type Service = {
@@ -35,7 +37,7 @@ export type Service = {
   related: string[];
 };
 
-export const services: Service[] = [
+const coreServices: Service[] = [
   {
     slug: 'steam-sofa-cleaning-london',
     navLabel: 'Steam sofa cleaning',
@@ -45,7 +47,7 @@ export const services: Service[] = [
     metaDescription:
       'Hot water extraction sofa cleaning across London. Rinses soil out of the foam rather than off the surface. Dry in 3–6 hours. From £75 for a 3-seater.',
     summary:
-      'Hot water extraction at 60–80°C. The deepest clean available for cotton, linen, polyester and most synthetic weaves.',
+      'Hot water extraction at 60–80°C. The deepest clean available for polyester, cotton, microfibre and most synthetic weaves.',
     image: 'steam',
     beforeAfter: 'grey-armchair',
     keyFacts: [
@@ -313,7 +315,7 @@ export const services: Service[] = [
     navLabel: 'Leather sofa cleaning',
     name: 'Leather Sofa Cleaning and Conditioning',
     h1: 'Leather Sofa Cleaning in London',
-    title: 'Leather Sofa Cleaning London | Clean & Condition',
+    title: 'Leather Sofa Cleaning London | Specialist Leather Cleaners',
     metaDescription:
       'pH-balanced leather cleaning and conditioning across London. Aniline, semi-aniline, pigmented and nubuck identified before any product is used. From £85.',
     summary:
@@ -701,7 +703,7 @@ export const services: Service[] = [
         a: 'Yes. A sofa bed slept on nightly takes the wear of a mattress and a sofa at once, and the sensible interval is every six months rather than annually. We also pay more attention to the hinge crease and the frame linkage, because daily folding grinds grit into both, and we would usually recommend a washable protector as the single most cost-effective thing you can add.',
       },
     ],
-    related: ['steam-sofa-cleaning-london', 'carpet-and-sofa-cleaning-london', 'sofa-dry-cleaning-london'],
+    related: ['mattress-cleaning-london', 'steam-sofa-cleaning-london', 'carpet-and-sofa-cleaning-london'],
   },
   {
     slug: 'commercial-upholstery-cleaning-london',
@@ -836,6 +838,34 @@ export const services: Service[] = [
     related: ['carpet-and-sofa-cleaning-london', 'leather-sofa-cleaning-london', 'steam-sofa-cleaning-london'],
   },
 ];
+
+/**
+ * Display order for nav, footer, hubs and the sitemap. Fabric first because
+ * that is how most people describe what they have; method pages follow.
+ */
+const ORDER = [
+  'fabric-sofa-cleaning-london',
+  'steam-sofa-cleaning-london',
+  'sofa-dry-cleaning-london',
+  'leather-sofa-cleaning-london',
+  'sofa-stain-removal-london',
+  'carpet-and-sofa-cleaning-london',
+  'sofa-bed-cleaning-london',
+  'mattress-cleaning-london',
+  'commercial-upholstery-cleaning-london',
+];
+
+const all = [...coreServices, ...extraServices];
+
+export const services: Service[] = ORDER.map((slug) => {
+  const s = all.find((x) => x.slug === slug);
+  if (!s) throw new Error(`Service order lists unknown slug: ${slug}`);
+  return s;
+});
+
+if (services.length !== all.length) {
+  throw new Error('Every service must appear in ORDER in src/data/services.ts');
+}
 
 export const serviceSlugs = services.map((s) => s.slug);
 

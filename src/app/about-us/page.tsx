@@ -12,7 +12,7 @@ import { VerifiedClaims } from '@/components/TrustSignals';
 import { CtaBand, LinkPills, SectionHeading } from '@/components/Ui';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'About Us | Sofa Cleaning London',
+  title: 'About Us | How We Work — Sofa Cleaning London',
   description:
     "How we work: fabric tested before any product is used, a fixed price before we start, and honest advice on what will and won't come out.",
   path: '/about-us/',
@@ -33,8 +33,11 @@ export default function AboutPage() {
               Upholstery cleaning, done the way it should be
             </h1>
             <p className="mt-5 text-[1.075rem] leading-[1.7] text-ink-soft">
-              Sofa Cleaning London is a mobile sofa, upholstery and carpet cleaning service working
-              across Greater London, seven days a week. We come to you, we clean by the method your
+              Sofa Cleaning London is a mobile{' '}
+              <Link href="/" className="font-semibold text-brand-700 underline underline-offset-4">
+                sofa cleaning service in London
+              </Link>
+              , cleaning upholstery and carpets across Greater London seven days a week. We come to you, we clean by the method your
               fabric actually needs, and we tell you the truth about what will come out before you
               agree to anything.
             </p>

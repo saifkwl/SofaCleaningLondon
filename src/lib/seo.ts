@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { SITE_URL, absoluteUrl, site, unverifiedClaims } from './site';
 import type { FAQ } from '@/data/services';
+import { areas } from '@/data/areas';
+import { priceGroups } from '@/data/pricing';
 
 /**
  * Builds the per-page <head>. Every page calls this, so no two pages can end
@@ -74,7 +76,7 @@ export const BUSINESS_ID = `${SITE_URL}/#business`;
  * it cannot corroborate anyway. The block is added only when the owner enables
  * it in src/lib/site.ts, after a real public review profile exists.
  */
-export function localBusinessSchema() {
+export function localBusinessSchema(opts: { withCatalog?: boolean } = {}) {
   const schema: Record<string, unknown> = {
     '@type': 'CleaningService',
     '@id': BUSINESS_ID,
@@ -83,6 +85,9 @@ export function localBusinessSchema() {
     telephone: site.phoneE164,
     email: site.email,
     image: site.ogImage,
+    logo: `${SITE_URL}/icon-512.png`,
+    description:
+      'Mobile sofa, couch, upholstery, leather, mattress and carpet cleaning across Greater London. Fabric identified and tested first; method chosen by fabric; fixed price before work starts.',
     priceRange: site.priceRange,
     currenciesAccepted: site.currency,
     address: {
@@ -91,11 +96,24 @@ export function localBusinessSchema() {
       addressRegion: site.addressRegion,
       addressCountry: site.addressCountry,
     },
-    areaServed: {
-      '@type': 'City',
-      name: 'London',
-      containedInPlace: { '@type': 'Country', name: 'United Kingdom' },
-    },
+    areaServed: [
+      {
+        '@type': 'City',
+        name: 'London',
+        containedInPlace: { '@type': 'Country', name: 'United Kingdom' },
+      },
+      ...areas.map((a) => ({ '@type': 'Place', name: `${a.name}, London` })),
+    ],
+    knowsAbout: [
+      'Sofa cleaning',
+      'Upholstery cleaning',
+      'Hot water extraction',
+      'Low-moisture upholstery dry cleaning',
+      'Leather cleaning and conditioning',
+      'Mattress cleaning',
+      'Stain and pet odour removal',
+      'Upholstery fabric care codes',
+    ],
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
@@ -105,6 +123,27 @@ export function localBusinessSchema() {
       },
     ],
   };
+
+  if (opts.withCatalog) {
+    schema.hasOfferCatalog = {
+      '@type': 'OfferCatalog',
+      name: 'Sofa and upholstery cleaning price list',
+      itemListElement: priceGroups.map((group) => ({
+        '@type': 'OfferCatalog',
+        name: group.title,
+        itemListElement: group.items.map((item) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: item.item },
+          priceSpecification: {
+            '@type': 'PriceSpecification',
+            priceCurrency: site.currency,
+            minPrice: item.from,
+            maxPrice: item.to,
+          },
+        })),
+      })),
+    };
+  }
 
   if (unverifiedClaims.aggregateRating.enabled) {
     schema.aggregateRating = {
@@ -124,10 +163,26 @@ export function serviceSchema(opts: {
   areaNames?: string[];
   /** Root-relative path to the page's lead photo, when it has one. */
   image?: string;
+  /** Lowest published price, in pounds. Emitted as an Offer. */
+  priceFrom?: number;
 }) {
   return {
     '@type': 'Service',
     ...(opts.image ? { image: `${SITE_URL}${opts.image}` } : {}),
+    ...(opts.priceFrom
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: site.currency,
+            priceSpecification: {
+              '@type': 'PriceSpecification',
+              priceCurrency: site.currency,
+              minPrice: opts.priceFrom,
+            },
+            seller: { '@id': BUSINESS_ID },
+          },
+        }
+      : {}),
     serviceType: opts.name,
     name: opts.name,
     description: opts.description,
@@ -162,6 +217,62 @@ export function faqSchema(faqs: FAQ[]) {
   };
 }
 
+/** Pulls the first £ figure out of a "From" fact, e.g. "£75 for a 3-seater" -> 75. */
+export function priceFromFact(value: string | undefined): number | undefined {
+  const m = value?.match(/£(\d+)/);
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * The WebPage node for a page. Ties the page to the site and the business, and
+ * carries dateModified, which answer engines use to judge freshness.
+ */
+export function webPageSchema(opts: {
+  path: string;
+  name: string;
+  description?: string;
+  dateModified?: string;
+  type?: 'WebPage' | 'CollectionPage' | 'AboutPage' | 'ContactPage' | 'FAQPage';
+}) {
+  const url = absoluteUrl(opts.path);
+  return {
+    '@type': opts.type ?? 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    name: opts.name,
+    ...(opts.description ? { description: opts.description } : {}),
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': BUSINESS_ID },
+    inLanguage: 'en-GB',
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
+  };
+}
+
+/** Article node for a guide. Authored and published by the business itself. */
+export function articleSchema(opts: {
+  path: string;
+  headline: string;
+  description: string;
+  image: string;
+  datePublished: string;
+  dateModified: string;
+}) {
+  const url = absoluteUrl(opts.path);
+  return {
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: opts.headline,
+    description: opts.description,
+    image: opts.image.startsWith('http') ? opts.image : `${SITE_URL}${opts.image}`,
+    datePublished: opts.datePublished,
+    dateModified: opts.dateModified,
+    author: { '@id': BUSINESS_ID },
+    publisher: { '@id': BUSINESS_ID },
+    mainEntityOfPage: { '@id': `${url}#webpage` },
+    inLanguage: 'en-GB',
+  };
+}
+
 export function websiteSchema() {
   return {
     '@type': 'WebSite',
@@ -190,11 +301,13 @@ export function pageGraph(opts: {
   crumbs?: { name: string; path?: string }[];
   /** Page-specific nodes: Service, FAQPage, and so on. */
   nodes?: Record<string, unknown>[];
+  /** Adds the full price list to the business node. Home and prices only. */
+  withCatalog?: boolean;
 }) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      localBusinessSchema(),
+      localBusinessSchema({ withCatalog: opts.withCatalog }),
       websiteSchema(),
       ...(opts.crumbs ? [breadcrumbSchema(opts.crumbs)] : []),
       ...(opts.nodes ?? []),

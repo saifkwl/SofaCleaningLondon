@@ -2,14 +2,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getService, services } from '@/data/services';
+import { guides } from '@/data/guides';
 import { areas } from '@/data/areas';
 import { Photo, SectionPhoto, photoUrl } from '@/components/Photo';
 import { getImage } from '@/data/images';
 import { BeforeAfterSlider } from '@/components/BeforeAfter';
 import { getBeforeAfterPair } from '@/data/beforeAfter';
-import { buildMetadata, faqSchema, serviceSchema } from '@/lib/seo';
+import { buildMetadata, faqSchema, priceFromFact, serviceSchema, webPageSchema } from '@/lib/seo';
+import { CONTENT_UPDATED } from '@/lib/routes';
 import { photoOg } from '@/components/Photo';
 import { site } from '@/lib/site';
+import { MINIMUM_CHARGE } from '@/data/pricing';
 import { PageSchema } from '@/components/PageSchema';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { LeadForm } from '@/components/LeadForm';
@@ -67,6 +70,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
   const slot = `${service.image}-hero`;
   const path = `/services/${service.slug}/`;
   const related = service.related.map((s) => getService(s)).filter(Boolean);
+  const relatedGuides = guides.filter((g) => g.relatedServices.includes(service.slug));
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Services', path: '/services/' },
@@ -78,12 +82,19 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
       <PageSchema
         crumbs={crumbs}
         nodes={[
+          webPageSchema({
+            path,
+            name: service.title,
+            description: service.metaDescription,
+            dateModified: CONTENT_UPDATED,
+          }),
           serviceSchema({
             name: service.name,
             description: service.metaDescription,
             path: `/services/${service.slug}/`,
             areaNames: ['Greater London', ...areas.map((a) => a.name)],
             image: photoUrl(slot),
+            priceFrom: priceFromFact(service.keyFacts[service.keyFacts.length - 1]?.value),
           }),
           faqSchema(service.faqs),
         ]}
@@ -262,6 +273,14 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
                 }))}
               />
             </div>
+            {relatedGuides.length > 0 && (
+              <div className="mt-6">
+                <p className="mb-3 text-sm font-bold text-ink-muted">Related guides</p>
+                <LinkPills
+                  links={relatedGuides.map((g) => ({ path: `/guides/${g.slug}/`, label: g.navLabel }))}
+                />
+              </div>
+            )}
             <p className="mt-5 text-[0.95rem] text-ink-soft">
               Prices for this and every other service are on the{' '}
               <Link
@@ -277,7 +296,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
               >
                 build an estimate
               </Link>{' '}
-              in about thirty seconds. Minimum call-out {site.currencySymbol}60.
+              in about thirty seconds. Minimum call-out {site.currencySymbol}{MINIMUM_CHARGE}.
             </p>
           </div>
         </div>

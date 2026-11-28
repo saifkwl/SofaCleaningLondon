@@ -320,6 +320,77 @@ const images = {
       </g>` +
       sparkles([[300, 220, .9], [980, 250, .7]]),
   ),
+  /* Fabric sofa: a woven-textured sofa with swatches beside it. */
+  fabricsofa: svg(
+    backdrop(C.wash, '#fff', C.cream) +
+      sofa({ x: 560, y: 462, s: .94, body: '#3f6f8f', cushion: '#7fa6c2', seam: '#284a61' }) +
+      `<g opacity=".22" stroke="#ffffff" stroke-width="3">
+        ${Array.from({ length: 16 }, (_, k) => `<path d="M${300 + k * 36} 330v260"/>`).join('')}
+      </g>
+      <g transform="translate(990 300)">
+        <rect x="-80" y="-70" width="120" height="96" rx="14" fill="#5a4a63"/>
+        <rect x="-60" y="-10" width="120" height="96" rx="14" fill="#c2b49a"/>
+        <rect x="-40" y="50" width="120" height="96" rx="14" fill="${C.mid}"/>
+      </g>` +
+      steam([[420, 330, .8], [690, 316, .7]]) +
+      sparkles([[300, 250, .85], [860, 230, .7]]),
+  ),
+
+  /* Mattress: side view with extraction tool and mist. */
+  mattress: svg(
+    backdrop(C.wash, '#fff', C.cream) +
+      `<ellipse cx="600" cy="640" rx="430" ry="34" fill="${C.ink}" opacity=".12"/>
+       <rect x="190" y="420" width="820" height="170" rx="34" fill="${C.woodDark}"/>
+       <rect x="210" y="360" width="780" height="120" rx="40" fill="#ffffff"/>
+       <rect x="210" y="360" width="780" height="120" rx="40" fill="${C.pale}" opacity=".6"/>
+       <g stroke="${C.light}" stroke-width="5" stroke-linecap="round" opacity=".9">
+         <path d="M290 380v80M390 380v80M490 380v80M590 380v80M690 380v80M790 380v80M890 380v80"/>
+       </g>
+       <rect x="230" y="300" width="200" height="70" rx="30" fill="#ffffff"/>
+       <rect x="230" y="300" width="200" height="70" rx="30" fill="${C.wash}"/>
+       <rect x="200" y="590" width="30" height="40" rx="8" fill="${C.woodDark}"/>
+       <rect x="970" y="590" width="30" height="40" rx="8" fill="${C.woodDark}"/>` +
+      steam([[560, 350, .8], [660, 340, .7], [760, 352, .6]]) +
+      wand({ x: 860, y: 330, r: -14, scale: .9 }) +
+      sparkles([[320, 240, .8], [980, 250, .7]]),
+  ),
+
+  /* Stain and odour removal: spot treatment on a fabric sofa. */
+  stain: svg(
+    backdrop(C.wash, '#fff', C.cream) +
+      sofa({ x: 600, y: 462, s: 1, body: '#c2b49a', cushion: '#e4dac6', seam: '#8f8168' }) +
+      `<g opacity=".75">
+        <ellipse cx="420" cy="508" rx="46" ry="20" fill="#9b5a3c" opacity=".55"/>
+        <ellipse cx="640" cy="392" rx="34" ry="24" fill="#7a2f3a" opacity=".45"/>
+      </g>
+      <g transform="translate(860 360) rotate(12)">
+        <rect x="-36" y="-30" width="72" height="130" rx="16" fill="${C.accent}"/>
+        <rect x="-26" y="-62" width="44" height="36" rx="8" fill="${C.deep}"/>
+        <rect x="18" y="-58" width="44" height="14" rx="6" fill="${C.deep}"/>
+        <rect x="-22" y="0" width="44" height="60" rx="8" fill="#ffffff" opacity=".45"/>
+      </g>` +
+      steam([[760, 330, .55], [720, 300, .45]], C.light, '.8') +
+      sparkles([[300, 260, .8], [980, 280, .7]]),
+  ),
+
+  /* Guides: an open care guide with a care label. */
+  guide: svg(
+    backdrop(C.wash, '#fff', C.cream) +
+      `<g transform="translate(560 400)">
+        <path d="M-330 -210 Q-170 -250 0 -200 V230 Q-170 180 -330 220 Z" fill="#ffffff"/>
+        <path d="M330 -210 Q170 -250 0 -200 V230 Q170 180 330 220 Z" fill="${C.wash}"/>
+        <path d="M0 -200V230" stroke="${C.pale}" stroke-width="8"/>
+        <g stroke="${C.pale}" stroke-width="14" stroke-linecap="round">
+          <path d="M-270 -120h210M-270 -60h230M-270 0h180M-270 60h220M-270 120h160"/>
+          <path d="M60 -120h210M60 -60h180M60 0h220M60 60h150"/>
+        </g>
+      </g>
+      <g transform="translate(980 520) rotate(8)">
+        <rect x="-80" y="-100" width="160" height="200" rx="16" fill="#ffffff" stroke="${C.light}" stroke-width="6"/>
+        <text x="0" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-size="70" font-weight="800" fill="${C.brand}">W/S</text>
+      </g>` +
+      sparkles([[240, 230, .8], [900, 220, .7]]),
+  ),
 };
 
 for (const [name, markup] of Object.entries(images)) {

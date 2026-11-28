@@ -20,7 +20,11 @@ const OUT = join(SRC, 'og');
 mkdirSync(OUT, { recursive: true });
 
 const base = process.env.PLAYWRIGHT_BROWSERS_PATH || '/opt/pw-browsers';
-const exe = join(base, readdirSync(base).find((d) => /^chromium-\d+$/.test(d)), 'chrome-linux', 'chrome');
+const chromiumDir = join(base, readdirSync(base).find((d) => /^chromium-\d+$/.test(d)));
+// Newer Playwright builds ship the binary under chrome-linux64/.
+const exe = ['chrome-linux64', 'chrome-linux']
+  .map((d) => join(chromiumDir, d, 'chrome'))
+  .find((p) => { try { return statSync(p).isFile(); } catch { return false; } });
 
 const illustrations = readdirSync(SRC).filter((f) => f.endsWith('.svg'));
 const browser = await chromium.launch({ executablePath: exe });
